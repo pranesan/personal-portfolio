@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Synthetic Task Activity ETL</title>
+<style>body{margin:0;background:#151517;color:#eee;font:16px/1.65 system-ui,sans-serif}main{max-width:900px;margin:auto;padding:32px 20px}a{color:#ecca78}h1,h2{line-height:1.2;color:#f7d991}p{max-width:75ch}button{padding:12px 16px;border:0;border-radius:8px;background:#ecca78;color:#111;font-weight:700;cursor:pointer}table{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:24px}td,th{padding:8px;border-bottom:1px solid #444;text-align:left}section{overflow-x:auto;background:#242426;border:1px solid #39393b;border-radius:14px;padding:18px;margin:20px 0}pre{white-space:pre-wrap;font-size:13px}</style>
+<main><a href="../../">← Portfolio</a><h1>Task Activity Analytics</h1><p>Interactive synthetic-data ETL demonstration prepared with AI assistance. It is a personal practice sample, not company code or actual usage statistics. The Python + SQLite reference implementation is available <a href="https://github.com/pranesan/personal-portfolio/tree/main/projects/task-activity-etl">on GitHub</a>.</p>
+<button id="run">Run demo pipeline</button><section><h2>Data quality</h2><p id="summary">Press Run to validate and aggregate the sample.</p><div id="rejections"></div></section><section><h2>Workload per synthetic user</h2><div id="users"></div></section><section><h2>Daily activity</h2><div id="days"></div></section><section><h2>Synthetic source data</h2><pre id="source"></pre></section></main>
+<script>
+const sample="event_id,user_id,task_id,event_date,status,duration_minutes\nE01,U01,T01,2026-01-05,assigned,10\nE02,U01,T01,2026-01-05,completed,50\nE03,U02,T02,2026-01-05,assigned,15\nE04,U02,T02,2026-01-06,in_progress,25\nE05,U02,T02,2026-01-06,completed,35\nE06,U01,T03,2026-01-06,assigned,5\nE07,U03,T04,2026-01-06,completed,40\nE07,U03,T04,2026-01-06,completed,40\nE08,U03,T05,not-a-date,assigned,20\nE09,U03,T05,2026-01-07,assigned,-2\nE10,U03,T06,2026-01-07,assigned,12\n";
+function aggregate(csv) {
+ const lines=csv.trim().split(/\r?\n/);
+ const accepted=[], rejected=[], ids=new Set;
+ for (let i=1; i<lines.length; i++) {
+  const cols=lines[i].split(',').map(v=>v.trim());
+  const [id,user,task,date,status,duration]=cols;
+  let reason='';
+  if(cols.length!==6 || cols.some(v=>!v)) reason='missing or extra field';
+  else if(ids.has(id)) reason='duplicate event ID';
+  else if(!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date+'T00:00:00Z')) || new Date(date+'T00:00:00Z').toISOString().slice(0,10)!==date) reason='invalid date';
+  else if(!['assigned','in_progress','completed'].includes(status)) reason='unknown status';
+  else if(!/^\d+$/.test(duration) || !Number.isSafeInteger(Number(duration))) reason='invalid duration';
+  if(reason){rejected.push([i+1,id,reason]);continue;}
+  ids.add(id);accepted.push({id,user,task,date,status,duration:Number(duration)});
+ }
+ const users=new Map, days=new Map;
+ for(const r of accepted){
+   if(!users.has(r.user)) users.set(r.user,{count:0,tasks:new Set,completed:new Set,minutes:0});
+   const u=users.get(r.user); u.count++; u.tasks.add(r.task); if(r.status==='completed')u.completed.add(r.task);u.minutes+=r.duration;
+   if(!days.has(r.date)) days.set(r.date,{count:0,users:new Set,tasks:new Set,minutes:0});
+   const d=days.get(r.date);d.count++;d.users.add(r.user);d.tasks.add(r.task);d.minutes+=r.duration;
+ }
+ return {accepted:accepted.length,rejected,users:[...users].sort().map(([u,v])=>[u,v.count,v.tasks.size,v.completed.size,v.minutes]),days:[...days].sort().map(([d,v])=>[d,v.count,v.users.size,v.tasks.size,v.minutes])};
+}
+function table(target, headers, rows){
+ const table=document.createElement('table');
+ const head=table.createTHead().insertRow();
+ headers.forEach(h=>{const cell=document.createElement('th');cell.textContent=h;head.append(cell)});
+ const body=table.createTBody();
+ for(const row of rows){const tr=body.insertRow();row.forEach(v=>tr.insertCell().textContent=String(v))}
+ document.getElementById(target).replaceChildren(table);
+}
+document.getElementById('source').textContent=sample;
+document.getElementById('run').addEventListener('click',()=>{
+ const result=aggregate(sample);
+ document.getElementById('summary').textContent=result.accepted+' unique accepted events; '+result.rejected.length+' rejected records.';
+ table('rejections',['CSV line','Event','Reason'],result.rejected);
+ table('users',['User','Events','Distinct tasks','Completed tasks','Minutes'],result.users);
+ table('days',['Day','Events','Active users','Distinct tasks','Minutes'],result.days);
+});
+</script></html>
