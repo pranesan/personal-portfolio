@@ -538,24 +538,38 @@
 
         <section class="about-text">
           <p>Based in Chennai, India. Connect via LinkedIn or email me directly at <a href="mailto:pranesan1484@gmail.com" style="color:var(--orange-yellow-crayola);display:inline">pranesan1484@gmail.com</a>.</p>
-          <p>Complete the form to open a drafted message in your email application. Press Send in that application to deliver it to me. This form does not send messages automatically.</p>
+          <p>Send a message and optionally attach files. This form uses <a href="https://formsubmit.co/" style="color:var(--orange-yellow-crayola);display:inline" target="_blank" rel="noopener noreferrer">FormSubmit</a> to forward your details and attachments by email. FormSubmit says text submissions may be retained for up to 30 days. Do not send passwords, financial details, or other sensitive information.</p>
+          <p><strong>Setup notice:</strong> Email forwarding is awaiting one-time activation. Please use the direct email above for urgent messages; attachments sent before activation may not be retained.</p>
         </section>
         <section>
-        <form id="contactForm" >
-          
-          <div class="input-wrapper">
-            <input type="text" name="fullname" class="form-input" placeholder="Full name" aria-label="Full name" required data-form-input>
+          <form id="contactForm" action="https://formsubmit.co/pranesan1484@gmail.com" method="POST" enctype="multipart/form-data">
+            <input type="hidden" name="_subject" value="New portfolio message">
+            <input type="hidden" name="_template" value="table">
+            <input type="hidden" name="_url" value="https://pranesan.github.io/personal-portfolio/">
+            <div style="display:none" aria-hidden="true"><label>Leave blank<input type="text" name="_honey" tabindex="-1" autocomplete="off"></label></div>
 
-            <input type="email" name="email" class="form-input" placeholder="Email address" aria-label="Email address" required data-form-input>
-          </div>
+            <div class="input-wrapper">
+              <input type="text" name="fullname" class="form-input" placeholder="Full name" aria-label="Full name" autocomplete="name" maxlength="100" required data-form-input>
+              <input type="email" name="email" class="form-input" placeholder="Email address" aria-label="Email address" autocomplete="email" maxlength="254" required data-form-input>
+            </div>
 
-          <textarea name="message" class="form-input" placeholder="Your Message" aria-label="Your message" required data-form-input></textarea>
+            <textarea name="message" class="form-input" placeholder="Your Message" aria-label="Your message" maxlength="5000" required data-form-input></textarea>
 
-          <button class="form-btn" type="submit">
-            <ion-icon name="paper-plane"></ion-icon>
-            <span>Open email draft</span>
-          </button>
-        </form>
+            <h3 class="h4 form-title" style="margin-top:0">Attachments (optional)</h3>
+            <p id="attachmentHelp" class="timeline-text" style="margin-bottom:15px">Up to 3 files, 10 MB total. PDF, DOCX, XLSX, TXT, CSV, PNG, JPG or WEBP only.</p>
+            <div style="display:grid;gap:12px;margin-bottom:20px">
+              <div><label for="attachment1" style="color:var(--light-gray);font-size:var(--fs-6);display:block;margin-bottom:6px">Attachment 1</label><input id="attachment1" type="file" name="attachment" class="form-input" accept=".pdf,.docx,.xlsx,.txt,.csv,.png,.jpg,.jpeg,.webp" aria-describedby="attachmentHelp attachmentError" data-contact-attachment></div>
+              <div><label for="attachment2" style="color:var(--light-gray);font-size:var(--fs-6);display:block;margin-bottom:6px">Attachment 2</label><input id="attachment2" type="file" name="attachment2" class="form-input" accept=".pdf,.docx,.xlsx,.txt,.csv,.png,.jpg,.jpeg,.webp" aria-describedby="attachmentHelp attachmentError" data-contact-attachment></div>
+              <div><label for="attachment3" style="color:var(--light-gray);font-size:var(--fs-6);display:block;margin-bottom:6px">Attachment 3</label><input id="attachment3" type="file" name="attachment3" class="form-input" accept=".pdf,.docx,.xlsx,.txt,.csv,.png,.jpg,.jpeg,.webp" aria-describedby="attachmentHelp attachmentError" data-contact-attachment></div>
+              <p id="attachmentError" role="alert" class="timeline-text" style="color:#f7a8a8"></p>
+            </div>
+
+            <button class="form-btn" type="submit">
+              <ion-icon name="paper-plane"></ion-icon>
+              <span>Send Message</span>
+            </button>
+            <p class="timeline-text" style="margin-top:14px">You will see FormSubmit’s security check and submission status. If it fails, use the direct email link above.</p>
+          </form>
         </section>
 
       </article>

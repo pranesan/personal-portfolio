@@ -79,13 +79,38 @@ for (let i = 0; i < filterBtn.length; i++) {
 
 const form = document.querySelector("#contactForm");
 if (form) {
+  const files = Array.from(form.querySelectorAll("[data-contact-attachment]"));
+  const error = form.querySelector("#attachmentError");
+  const allowedExtension = /\.(pdf|docx|xlsx|txt|csv|png|jpe?g|webp)$/i;
+  const maxTotalBytes = 10000000;
+  function validateAttachments() {
+    let total = 0;
+    let firstInvalid = null;
+    let reason = "";
+    files.forEach(input => input.setCustomValidity(""));
+    for (const input of files) {
+      for (const file of Array.from(input.files || [])) {
+        total += file.size;
+        if (!allowedExtension.test(file.name) && !firstInvalid) {
+          firstInvalid = input;
+          reason = "Choose PDF, DOCX, XLSX, TXT, CSV, PNG, JPG or WEBP files only.";
+        }
+        if (total > maxTotalBytes && !firstInvalid) {
+          firstInvalid = input;
+          reason = "Attachments must be 10 MB or less in total.";
+        }
+      }
+    }
+    if (firstInvalid) firstInvalid.setCustomValidity(reason);
+    if (error) error.textContent = reason;
+    return !firstInvalid;
+  }
+  files.forEach(input => input.addEventListener("change", validateAttachments));
   form.addEventListener("submit", function (event) {
-    event.preventDefault();
-    if (!form.reportValidity()) return;
-    const data = new FormData(form);
-    const subject = encodeURIComponent("Portfolio inquiry from " + data.get("fullname"));
-    const body = encodeURIComponent("From: " + data.get("fullname") + " (" + data.get("email") + ")\n\n" + data.get("message"));
-    window.location.href = "mailto:pranesan1484@gmail.com?subject=" + subject + "&body=" + body;
+    if (!validateAttachments()) {
+      event.preventDefault();
+      form.reportValidity();
+    }
   });
 }
 
