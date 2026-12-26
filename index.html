@@ -536,17 +536,20 @@
           <h2 class="h2 article-title">Contact</h2>
         </header>
 
-        <section class="about-text"><p>Based in Chennai, India. Connect by LinkedIn or email using the form below.</p></section>
+        <section class="about-text">
+          <p>Based in Chennai, India. Connect via LinkedIn or email me directly at <a href="mailto:pranesan1484@gmail.com" style="color:var(--orange-yellow-crayola);display:inline">pranesan1484@gmail.com</a>.</p>
+          <p>Complete the form to open a drafted message in your email application. Press Send in that application to deliver it to me. This form does not send messages automatically.</p>
+        </section>
         <section>
         <form id="contactForm" >
           
           <div class="input-wrapper">
-            <input type="text" name="fullname" class="form-input" placeholder="Full name" required data-form-input>
+            <input type="text" name="fullname" class="form-input" placeholder="Full name" aria-label="Full name" required data-form-input>
 
-            <input type="email" name="email" class="form-input" placeholder="Email address" required data-form-input>
+            <input type="email" name="email" class="form-input" placeholder="Email address" aria-label="Email address" required data-form-input>
           </div>
 
-          <textarea name="message" class="form-input" placeholder="Your Message" required data-form-input></textarea>
+          <textarea name="message" class="form-input" placeholder="Your Message" aria-label="Your message" required data-form-input></textarea>
 
           <button class="form-btn" type="submit">
             <ion-icon name="paper-plane"></ion-icon>
